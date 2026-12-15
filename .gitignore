@@ -1,0 +1,19 @@
+# the built binary
+/quoteblast-multi-dealer-material-rfq
+/quoteblast-multi-dealer-material-rfq.exe
+
+# the data file — somebody's dealers, their phone numbers and what they charge.
+# Never commit it.
+*-data.json
+*-data.json.tmp-*
+quoteblast-data.json
+
+# the temporary directory used while building and testing this tool
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

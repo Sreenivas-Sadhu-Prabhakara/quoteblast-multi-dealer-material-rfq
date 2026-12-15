@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>QuoteBlast &middot; Multi-Dealer Material RFQ &middot; Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> QuoteBlast <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your enquiries and dealers are stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction &amp; contracting &middot; India and the Philippines</p>
+    <h1>Multi-dealer material enquiries, and a quote comparison that states its basis</h1>
+    <p class="lede">Send one material list to every dealer you deal with, record what comes back however it comes back, and put all of it on one stated footing before you compare any of it. One quote inclusive of tax against another before tax is not a comparison &mdash; it is a recommendation to the wrong dealer.</p>
+    <div class="who">
+      <span class="pill">Contractors, builders, estimators, site engineers</span>
+      <span class="pill reg">Nothing is sent from here &mdash; you send it</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="enquiry">Enquiry <span class="hint">the material list you are working on</span></label>
+      <select id="enquiry"></select>
+    </div>
+    <div class="field">
+      <label for="asof">As of <span class="hint">which day's validity to judge by</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Enquiries</button>
+    <button type="button" data-tab="compare" aria-pressed="false">Compare quotes</button>
+    <button type="button" data-tab="materials" aria-pressed="false">Material list</button>
+    <button type="button" data-tab="send" aria-pressed="false">Prepare &amp; send</button>
+    <button type="button" data-tab="reply" aria-pressed="false">Record a reply</button>
+    <button type="button" data-tab="dealers" aria-pressed="false">Dealers</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── the board ───────── -->
+  <section class="card panel" id="panel-board">
+    <h2>Your enquiries, the ones running out first</h2>
+    <div class="tablewrap">
+      <table class="breakdown board" id="board-table">
+        <thead>
+          <tr><th>Validity</th><th>Enquiry</th><th>Site</th><th class="num">Lines</th><th>Dealers</th><th>Quotes</th><th>What it means</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden>No enquiries yet. Start one under <strong>Material list</strong>.</p>
+    <p class="note">A quote is live through the whole of its last day, so a quote that runs out today still counts today and does not count tomorrow. A quote with no validity date is not treated as live: nothing in it says the offer still stands.</p>
+    <button class="btn" type="button" id="new-enquiry">Start a new enquiry</button>
+  </section>
+
+  <!-- ───────── compare ───────── -->
+  <section class="card panel" id="panel-compare" hidden>
+    <h2>Every quote on one basis</h2>
+    <div class="row3">
+      <div class="field">
+        <label for="basis-tax">Tax basis</label>
+        <select id="basis-tax">
+          <option value="exclusive">Compare before tax</option>
+          <option value="inclusive">Compare inclusive of tax</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="basis-delivery">Delivery basis</label>
+        <select id="basis-delivery">
+          <option value="delivered">Delivered to site, freight counted</option>
+          <option value="exworks">Ex-godown, freight not counted</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="basis-finance">Price credit at <span class="hint">% a year, 0 = don't</span></label>
+        <div class="inp"><input type="number" id="basis-finance" min="0" max="100" step="0.5"></div>
+      </div>
+    </div>
+    <p class="basisline" id="basis-text"></p>
+    <div id="compare-warnings"></div>
+    <div id="contrast"></div>
+    <div id="awards" class="awards"></div>
+    <h3 class="sub">Line by line</h3>
+    <div class="tablewrap">
+      <table class="breakdown matrix" id="matrix"><thead></thead><tbody></tbody><tfoot></tfoot></table>
+    </div>
+    <p class="empty" id="matrix-empty" hidden>No quotes recorded on this enquiry yet. Nothing here is a price.</p>
+    <div id="excluded"></div>
+    <p class="note" id="rounding-note"></p>
+  </section>
+
+  <!-- ───────── material list ───────── -->
+  <section class="card panel" id="panel-materials" hidden>
+    <h2>The material list</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="rfq-title">Title <span class="hint">what this enquiry is for</span></label>
+        <div class="inp"><input type="text" id="rfq-title" placeholder="Slab stage, Vidyanagar site"></div>
+      </div>
+      <div class="field">
+        <label for="rfq-site">Deliver to <span class="hint">site or godown</span></label>
+        <div class="inp"><input type="text" id="rfq-site" placeholder="Plot 14, Vidyanagar"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="rfq-currency">Rates wanted in</label>
+        <select id="rfq-currency"></select>
+      </div>
+      <div class="field">
+        <label for="rfq-needby">Required by</label>
+        <div class="inp"><input type="date" id="rfq-needby"></div>
+      </div>
+      <div class="field">
+        <label for="rfq-notes">Note to dealers</label>
+        <div class="inp"><input type="text" id="rfq-notes" placeholder="Unloading at site, 6 am to 6 pm only"></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Lines</h3>
+    <p class="hint">Every line needs a quantity <em>and</em> a unit. If you buy it by the bag, box, bundle or trip, say what one holds &mdash; that is the only thing that lets a rate per bag be set against a rate per tonne.</p>
+    <div class="tablewrap">
+      <table class="breakdown lines" id="lines-table">
+        <thead><tr><th>Ref</th><th>Material</th><th>Spec</th><th class="num">Quantity</th><th>Unit</th><th>One pack holds</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btnrow">
+      <button class="btn" type="button" id="add-line">Add a line</button>
+      <button class="btn primary" type="button" id="save-rfq">Save the enquiry</button>
+      <button class="btn ghost" type="button" id="delete-rfq">Delete this enquiry</button>
+    </div>
+  </section>
+
+  <!-- ───────── prepare and send ───────── -->
+  <section class="card panel" id="panel-send" hidden>
+    <h2>Prepare the enquiry for each dealer</h2>
+    <div class="note strong">
+      <p><strong>This tool sends nothing.</strong> It has no WhatsApp account, no SMS gateway and no mail server, and it makes no outbound connection of any kind. It writes the message and gives you a link that opens WhatsApp or your messaging app <em>on your own phone or computer</em>, with the text already typed, for you to read and press send on yourself.</p>
+      <p>Nothing is ever recorded as sent because this tool prepared it. An enquiry stays <strong>prepared</strong> until you say you sent it.</p>
+    </div>
+    <div class="field">
+      <label for="add-invite">Add a dealer to this enquiry</label>
+      <select id="add-invite"></select>
+    </div>
+    <div id="prepared"></div>
+    <p class="empty" id="prepared-empty" hidden>No dealers on this enquiry yet.</p>
+  </section>
+
+  <!-- ───────── record a reply ───────── -->
+  <section class="card panel" id="panel-reply" hidden>
+    <h2>Record what a dealer sent back</h2>
+    <nav class="tabs seg sub-seg" aria-label="How the reply arrived">
+      <button type="button" data-reply="paste" aria-pressed="true">Paste their reply</button>
+      <button type="button" data-reply="hand" aria-pressed="false">Type a phone quote</button>
+    </nav>
+
+    <div id="reply-paste">
+      <div class="row2">
+        <div class="field">
+          <label for="paste-dealer">From which dealer</label>
+          <select id="paste-dealer"></select>
+        </div>
+        <div class="field">
+          <label for="paste-received">Received on <span class="hint">the day it came in</span></label>
+          <div class="inp"><input type="date" id="paste-received"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="paste-text">Paste the whole reply <span class="hint" id="format-hint"></span></label>
+        <textarea id="paste-text" rows="12" spellcheck="false"></textarea>
+      </div>
+      <div class="btnrow">
+        <button class="btn" type="button" id="read-reply">Read it</button>
+        <button class="btn ghost" type="button" id="copy-template">Copy the blank reply block</button>
+      </div>
+      <div id="read-result"></div>
+    </div>
+
+    <h3 class="sub">Quotes recorded on this enquiry</h3>
+    <div class="tablewrap">
+      <table class="breakdown quotes" id="quotes-table">
+        <thead><tr><th>Dealer</th><th>Received</th><th>Basis as quoted</th><th>Holds good</th><th>Lines priced</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="quotes-empty" hidden>Nothing recorded against this enquiry yet.</p>
+
+    <div id="reply-hand" hidden>
+      <p class="hint">A rate read out over the phone is still a quote. Record it the same way, and mark where it came from &mdash; the comparison shows that, because a price somebody read out is not the same evidence as one they wrote down.</p>
+      <div id="hand-form"></div>
+    </div>
+  </section>
+
+  <!-- ───────── dealers ───────── -->
+  <section class="card panel" id="panel-dealers" hidden>
+    <h2>The dealers you buy from</h2>
+    <div class="note">
+      <p>A dealer's name, phone number and address are personal data about the people who work there. They are held in <strong>your local data file and nowhere else</strong>: no account, no directory, no upload, and never in a log or an exported file name. Whoever can read that file can read your dealer list, so keep it where you keep the rest of your books.</p>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown dealers" id="dealers-table">
+        <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Place</th><th>Supplies</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3 class="sub">Add or change a dealer</h3>
+    <div class="row3">
+      <div class="field"><label for="dealer-name">Name</label><div class="inp"><input type="text" id="dealer-name"></div></div>
+      <div class="field"><label for="dealer-phone">Phone <span class="hint">with the country code if you can</span></label><div class="inp"><input type="tel" id="dealer-phone" placeholder="+91 90000 00001"></div></div>
+      <div class="field"><label for="dealer-email">Email</label><div class="inp"><input type="email" id="dealer-email"></div></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="dealer-place">Place</label><div class="inp"><input type="text" id="dealer-place"></div></div>
+      <div class="field"><label for="dealer-deals">Supplies</label><div class="inp"><input type="text" id="dealer-deals" placeholder="cement, steel, tiles"></div></div>
+      <div class="field"><label for="dealer-notes">Note</label><div class="inp"><input type="text" id="dealer-notes"></div></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="save-dealer">Save the dealer</button>
+      <button class="btn ghost" type="button" id="clear-dealer">Clear the form</button>
+    </div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings</h2>
+    <div class="row3">
+      <div class="field"><label for="set-business">Your firm <span class="hint">signed at the end of the enquiry</span></label><div class="inp"><input type="text" id="set-business"></div></div>
+      <div class="field"><label for="set-currency">Currency</label><select id="set-currency"></select></div>
+      <div class="field"><label for="set-dial">Dialling code <span class="hint">for WhatsApp links</span></label><div class="inp"><input type="text" id="set-dial" placeholder="91"></div></div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="set-tax">Compare on</label>
+        <select id="set-tax">
+          <option value="exclusive">Before tax</option>
+          <option value="inclusive">Inclusive of tax</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="set-delivery">Freight</label>
+        <select id="set-delivery">
+          <option value="delivered">Delivered to site</option>
+          <option value="exworks">Ex-godown</option>
+        </select>
+      </div>
+      <div class="field"><label for="set-ref-days">Credit treated as par <span class="hint">days</span></label><div class="inp"><input type="number" id="set-ref-days" min="0" max="3650" step="1"></div></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="save-settings">Save settings</button>
+    </div>
+    <p class="note">This tool asserts <strong>no tax rate</strong>. GST in India and VAT in the Philippines differ by material and change; you type in the rate the dealer's own quote states, and the comparison uses that. The same goes for freight, credit and validity: every figure in a comparison came off a quote somebody sent you.</p>
+  </section>
+
+  <p class="foot-note">QuoteBlast is part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. Quoting your own client rather than comparing dealers? <a href="https://sreenivas-sadhu-prabhakara.github.io/quickquote-contractor-quotation-builder/">QuickQuote</a>. Checking what actually turned up against the challan? <a href="https://sreenivas-sadhu-prabhakara.github.io/gatereco-delivery-challan-reconciliation/">GateReco</a>.</p>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME &middot; free tools for small businesses &middot; MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

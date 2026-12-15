@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>QuoteBlast &middot; Multi-Dealer Material RFQ &middot; Open MSME</title>
+<meta name="description" content="A free, single-binary tool for contractors in India and the Philippines: send one material list to every dealer, record the replies however they arrive, and compare them on one stated basis — tax normalised, freight counted, pack sizes reconciled, expired quotes kept out, and both award shapes shown.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> QuoteBlast <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction &amp; contracting &middot; India and the Philippines</p>
+    <h1>Multi-dealer material enquiries, and a quote comparison that states its basis</h1>
+    <p class="lede">A contractor pricing a slab rings five dealers. One quotes cement at &#8377;380 a bag inclusive of tax, delivered. The next quotes &#8377;300 before tax, ex-godown, freight to follow. The third quotes by the tonne. The fourth quotes per bag &mdash; of forty-three kilogrammes, not fifty. Putting those four numbers in a row is not a comparison. It is a recommendation to the wrong dealer.</p>
+    <div class="who">
+      <span class="pill">Contractors, builders, estimators, site engineers</span>
+      <span class="pill reg">No rates, no tax rates and no exchange rates are asserted anywhere</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>It does three things, and the third one is the tool.</p>
+
+    <p><strong>It gets one material list out to everybody.</strong> You build the list &mdash; cement in bags of fifty kilogrammes, steel by the tonne, tile by the square metre &mdash; and the tool writes it as a message with a reply block at the end for the dealer to fill in. You send it from your own phone.</p>
+
+    <p><strong>It records what comes back, however it comes back.</strong> A dealer who typed the block into WhatsApp: paste it, and the tool reads it. A dealer who read rates out over the phone: type them in, and the comparison marks the quote as a phone quote, because a price somebody read out is not the same evidence as one they wrote down. A dealer who sent a photograph of a letterhead: type it in from the paper.</p>
+
+    <p><strong>It puts every quote on one basis before it compares any of them.</strong> Before tax or inclusive of it. Delivered to site or ex-godown. In one currency. As at one date. That basis is printed above every figure the tool produced, and it is not decoration &mdash; a total from here means nothing without it.</p>
+
+    <h2>The part that is actually hard</h2>
+    <p>Normalisation is where a comparison tool goes wrong, and it goes wrong quietly. Four worked examples, each of them a case in this repository&rsquo;s test suite or in the worked example in the README.</p>
+
+    <h3>Tax: &#8377;380 inclusive is cheaper than &#8377;300 before tax</h3>
+    <p>At 28 per cent, &#8377;380 a bag inclusive of tax is &#8377;296.88 before it. Against a dealer quoting &#8377;300 before tax, the dearer-looking quote is the cheaper one &mdash; by &#8377;781.25 across 250 bags. The tool takes the tax out at the rate the quote states, prints that it did, and ranks on the result. If the quote is inclusive and does <em>not</em> state a rate, the tool will not guess one: that quote is kept out of a before-tax comparison with the reason said plainly.</p>
+
+    <h3>Freight: the quote that wins because something is missing</h3>
+    <p>An ex-godown quote with no freight figure looks cheapest on a delivered comparison <em>precisely because the freight is missing</em>. Filling that gap with nought picks the wrong dealer every time, and the contractor finds out when the lorry bill arrives. This tool refuses: the quote is reported as not comparable, with the reason, and the ranking is struck without it. Ask the dealer what delivery costs, or compare ex-godown instead &mdash; both routes bring the quote back in honestly.</p>
+
+    <h3>Pack sizes: a bag is not a unit of weight</h3>
+    <p>A bag, a box, a bundle, a trip: these are containers, not measurements, and their size is whatever the dealer filled them to. Two hundred and fifty bags of fifty kilogrammes is 12,500 kg. A dealer quoting &#8377;318 per <em>forty-three</em> kilogramme bag is quoting for 290.7 of their bags, which is &#8377;92,441.86 &mdash; and the tool says on the figure that it converted through kilogrammes because their bag is not yours. Where neither side stated a size, the quantity is compared container for container and the tool says that too. Where one side stated a size and the other did not, it takes the stated one and says so, in words, on every figure it affected.</p>
+
+    <h3>Both award shapes, because both are real</h3>
+    <p><strong>Best price on every line</strong> and <strong>cheapest whole basket from one dealer</strong> are different questions. On the three-line enquiry in the README&rsquo;s worked example, splitting the order wins &#8377;2,558.14 on the goods &mdash; and loses &#8377;4,500.00, because the second dealer charges their own freight for their part of the load. The single dealer is &#8377;1,941.86 cheaper overall despite not having the best price on a single line.</p>
+    <p>Neither answer is the verdict. A split award assumes every dealer honours their rate on a part load and delivers separately; a single-dealer award assumes one dealer can supply the lot on the day. The tool shows both totals with those assumptions written underneath, and leaves the decision where it belongs.</p>
+
+    <h2>Quotes run out, and this tool treats that as a fact</h2>
+    <p>Time-boxed deals slipping away is the stated pain, so validity is not an afterthought here:</p>
+    <ul>
+      <li>A quote is live <strong>through the whole of its last day</strong>. Asked about on the day it expires, it is still live. Asked about the day after, it is expired. That boundary is tested on both sides.</li>
+      <li>An expired quote reads <strong>EXPIRED</strong>, says which day it ran out and how long ago, and is <strong>kept out of the ranking</strong>. It is never quietly included as though it still stood.</li>
+      <li>A quote with <strong>no validity date</strong> is not treated as live either. Nothing in it says the offer still stands, so it stays out with that said out loud. Silence is not a promise.</li>
+      <li>The enquiry list sorts by what runs out soonest, and an enquiry whose quotes have <em>all</em> expired says so in those words rather than showing an empty, reassuring board.</li>
+    </ul>
+
+    <h2>&ldquo;Collect structured quotes with no dealer login&rdquo; &mdash; how that actually works</h2>
+    <p>There is no server in this tool and there is no hosted form behind it. A dealer submits nothing to anything.</p>
+    <p>What there is: the tool writes the enquiry out as plain text with a short reply block at the end, numbered to your lines and carrying the unit you asked for. You copy it, or you press a link that opens WhatsApp, your messaging app or your mail client <em>on your own device</em> with the text already typed, and you send it yourself. The dealer types rates into the block and sends it back the same way. You paste what they sent, and the tool reads it.</p>
+    <p>That round trip needs no login, no app and no account at the dealer's end, which is the point &mdash; and nothing in it is pretended:</p>
+    <ul>
+      <li>A message this tool wrote is <strong>prepared</strong>. Nothing more.</li>
+      <li><strong>Sent</strong> means you pressed the button that says you sent it. The tool did not send it and cannot know whether it arrived.</li>
+      <li><strong>Replied</strong> is not a state you can set at all. It appears when a quote actually exists against that dealer, so nothing on the board can read as replied with no reply behind it.</li>
+    </ul>
+    <p>The reply block&rsquo;s format is <strong>this tool&rsquo;s own working format</strong>, tagged <code>QBQ1</code> on its first line. It is not a standard, nobody publishes it, and no trade body has agreed to it. It lives in exactly one file. When the tool cannot read a line it says which line and what it could not read, because a reply half-read is worse than a reply not read: the half that was dropped looks exactly like a dealer who did not quote.</p>
+
+    <h2>What it will not do</h2>
+    <p>Each of these is reported against the dealer&rsquo;s own column, with the reason, and kept out of the ranking rather than guessed at:</p>
+    <ul>
+      <li>A quote in <strong>another currency</strong>. There is no exchange rate in this tool and there is not going to be one.</li>
+      <li>A <strong>tax-inclusive quote with no rate stated</strong>, on a before-tax comparison.</li>
+      <li>An <strong>ex-godown quote with no freight figure</strong>, on a delivered comparison.</li>
+      <li>A <strong>delivered quote with the freight inside the rate</strong>, on an ex-godown comparison.</li>
+      <li>A rate <strong>per metre against a line in kilogrammes</strong>, or any other pair of units that measure different things.</li>
+      <li>A rate <strong>per bag, box or trip where nobody said what one holds</strong>, against a line measured by weight, volume, area or length.</li>
+    </ul>
+    <p>And two things it will never call nought: a line the dealer said nothing about reads <strong>not quoted</strong>, and a line the dealer declined reads <strong>cannot supply</strong>. Those are different facts and they are shown differently.</p>
+
+    <h2>Money, quantities and rounding</h2>
+    <p>Every amount is held as a whole number of <strong>paise or centavos</strong> and every quantity as whole <strong>thousandths of its unit</strong>. Nothing here is a binary fraction, because a rate of &#8377;372.10 a bag over 250 bags has to come to the same figure every time it is worked out.</p>
+    <p>The rounding rule, stated once and applied everywhere: <strong>half away from zero</strong>, once per figure &mdash; each line amount, each tax conversion, each freight figure &mdash; and a total is the sum of the already-rounded figures above it, so a column always adds up to what is printed under it.</p>
+    <p>The unit table is this tool&rsquo;s own, and every conversion in it is an exact arithmetic identity held as a whole-number ratio: a tonne is 1,000 kg, a quintal is 100 kg, a foot is 0.3048 m exactly, a square foot is that squared, a cubic foot that cubed, and <strong>a brass is 100 cubic feet</strong>. A unit the tool does not know is an error that names it &mdash; never a silent fall back to &ldquo;pieces&rdquo;, which would price a tonne of steel as though it were one item.</p>
+
+    <h2>Three tools, three different jobs</h2>
+    <p>QuoteBlast is the step where you get prices <em>in</em> and decide who to buy from. It deliberately does not do the other two:</p>
+    <pre>Quoting your own client for a job
+  QuickQuote — contractor quotation builder
+  https://sreenivas-sadhu-prabhakara.github.io/quickquote-contractor-quotation-builder/
+
+Checking what actually turned up against the challan
+  GateReco — delivery challan reconciliation
+  https://sreenivas-sadhu-prabhakara.github.io/gatereco-delivery-challan-reconciliation/</pre>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o quoteblast-multi-dealer-material-rfq .
+./quoteblast-multi-dealer-material-rfq
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./quoteblast-multi-dealer-material-rfq -addr 127.0.0.1:8137 -data ~/quotes.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>What it stores, and who can read it</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your enquiries, your dealer list, the quotes you recorded and your settings. It is written with owner-only permissions and written atomically &mdash; to a temporary file in the same directory, then renamed into place &mdash; so an interrupted write cannot corrupt what you already had. Back it up by copying that one file.</p>
+    <p><strong>A dealer&rsquo;s name, phone number and address are personal data about the people who work there</strong>, and the prices they quoted you are their commercial confidence. Both live in that file and nowhere else. Whoever can read the file can read all of it: the owner of the account the tool runs under, anybody with administrator access to the machine, and anybody holding a backup. There is no account, no directory and no sharing, and no identifier appears in a log line or in any file name the tool writes.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> &mdash; no telemetry, no analytics, no update check, no third-party script or font, no SMS gateway, no mail server and no WhatsApp account. The <code>wa.me</code>, <code>sms:</code> and <code>mailto:</code> links are addresses handed to your browser, which opens your apps; this tool never follows one.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>One basis, printed on everything</h3>
+        <p>Tax footing, freight footing, currency and date, in one line above every comparison and beside every total. A figure without it means nothing, and the tool never shows one.</p>
+      </div>
+      <div class="feat">
+        <h3>Pack-size reconciliation</h3>
+        <p>Bags, boxes, bundles and trips bridged to weight, volume, area or count through a stated pack size &mdash; and refused, with the reason, where nobody stated one.</p>
+      </div>
+      <div class="feat">
+        <h3>Refusals, not guesses</h3>
+        <p>Another currency, an unstated tax rate, a missing freight figure, a unit in another dimension: each reported against the dealer&rsquo;s column and kept out of the ranking.</p>
+      </div>
+      <div class="feat">
+        <h3>Both award shapes</h3>
+        <p>Best per line and best whole basket, each with its total, its picks and its assumptions, and a plain sentence on where the difference between them comes from.</p>
+      </div>
+      <div class="feat">
+        <h3>Validity that bites</h3>
+        <p>Live through the last day, expired the next. Expired and undated quotes are named and excluded, and the enquiry board sorts by what runs out first.</p>
+      </div>
+      <div class="feat">
+        <h3>Prepared is not sent</h3>
+        <p>Three distinct states, and replied cannot be asserted at all &mdash; it is derived from a quote existing, so the board cannot claim a reply that is not there.</p>
+      </div>
+      <div class="feat">
+        <h3>A loud parser</h3>
+        <p>A reply block it cannot read fails by naming the line number and the text. Nothing is read half-way, because the dropped half looks like a dealer who did not quote.</p>
+      </div>
+      <div class="feat">
+        <h3>Phone quotes are first class</h3>
+        <p>A rate read out over the phone is typed into the same form and marked as such on the comparison, because the evidence behind it is different.</p>
+      </div>
+      <div class="feat">
+        <h3>Credit priced only if you say so</h3>
+        <p>Payment terms are listed on every column and priced into nothing by default. Set a finance rate and the basis line says so, with the formula stated.</p>
+      </div>
+    </div>
+
+    <h2>Where we stopped short</h2>
+    <details class="assumptions">
+      <summary>Every convention in this tool, and what it is based on</summary>
+      <p><strong>No tax rate is asserted anywhere.</strong> GST in India and VAT in the Philippines vary by material and change. The tool holds no rate at all: you enter what the dealer&rsquo;s own quote states, and a quote that states nothing is handled as stating nothing.</p>
+      <p><strong>No exchange rate, ever.</strong> Two quotes in different currencies are refused, not converted. A rate that was right this morning is not right enough to rank a dealer on.</p>
+      <p><strong>No freight table, no rate card, no price history.</strong> There are no prices in this repository. Every figure in a comparison came off a quote somebody sent you.</p>
+      <p><strong>Rounding half away from zero</strong> is this tool&rsquo;s choice, stated and tested. It is the rounding done by hand and the one a supplier&rsquo;s invoice usually shows. Banker&rsquo;s rounding would be a defensible alternative; what is not defensible is leaving it unstated.</p>
+      <p><strong>The three-day urgency threshold</strong> on the enquiry board is a convention of this tool, kept as one named constant. No rule anywhere says a quote must be decided inside three days.</p>
+      <p><strong>Pricing credit</strong> &mdash; simple interest on the delivered total, over the days beyond a par period you set, on a 365-day year &mdash; is one defensible method among several, and it is <strong>off by default</strong>. When it is on, the basis line says so and names the rate. The alternative, silently ranking a 45-day quote above a cash one, is the thing to avoid.</p>
+      <p><strong>Where a dealer quoted per bag without saying the size</strong>, against a line that stated one, the tool takes their bag to be the bag you asked for &mdash; and writes that assumption on every figure it affected. That is a judgement, it is visible, and it is the one place the tool takes anything as read.</p>
+      <p><strong>The QBQ1 reply format is this tool&rsquo;s own.</strong> It is not published by anybody and must not be presented to a dealer as a standard. It carries a version tag so a block written today can still be read after the format changes.</p>
+      <p><strong>The unit table is this tool&rsquo;s own list</strong> of how building materials are sold in these two markets. Every conversion in it is an exact identity; none of it is a grade, a specification or a rate taken from anywhere. A unit it does not know is refused by name.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This is an arithmetic aid, not advice and not a procurement system.</strong> It places no orders, sends nothing, signs nothing, and is connected to no portal, marketplace or payment system. It knows only what you typed in: a dealer you did not add cannot appear, a rate typed wrongly stays wrong, and a validity date nobody entered keeps a quote out of the comparison.</p>
+      <p>Neither award is a recommendation. A split award assumes every dealer honours their rate on a part load and delivers separately; a single-dealer award assumes one dealer can supply the lot on the day you need it. This tool knows nothing about anybody&rsquo;s stock, their last delivery or whether your site can take three lorries. Confirm the rate, the tax, the freight and the date with the dealer before you place anything.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME &middot; free tools for small businesses &middot; MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
